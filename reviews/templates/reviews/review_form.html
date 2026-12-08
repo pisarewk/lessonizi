@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+
+{% block title %}Отзыв о занятии — LessonIZI{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+    <h1>Отзыв о занятии</h1>
+
+    <p class="muted" style="color: var(--text-muted);">
+        Занятие: <b>{{ lesson_request.tutor_subject.subject }}</b> у
+        <b>{{ lesson_request.tutor.user.get_full_name|default:lesson_request.tutor.user.username }}</b>,
+        {{ lesson_request.lesson_start|date:"d.m.Y H:i" }}.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <p>{{ form.rating.label }}</p>
+        {{ form.rating }}
+        {{ form.rating.errors }}
+
+        <p style="margin-top: 12px;">{{ form.comment.label }}</p>
+        {{ form.comment }}
+        {{ form.comment.errors }}
+
+        <p style="margin-top: 14px;">
+            <button class="btn btn-primary" type="submit">Опубликовать отзыв</button>
+            <a class="btn btn-outline" href="{% url 'bookings:my_requests' %}">Отмена</a>
+        </p>
+    </form>
+</div>
+{% endblock %}

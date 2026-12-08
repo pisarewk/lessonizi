@@ -1,0 +1,1 @@
+from .apps import CatalogConfig  # noqa: F401

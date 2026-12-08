@@ -1,0 +1,97 @@
+{% extends "core/base.html" %}
+
+{% block title %}Кабинет репетитора — LessonIZI{% endblock %}
+
+{% block content %}
+<h1>Кабинет репетитора</h1>
+
+<div class="card">
+    <h2>Статус работы</h2>
+
+    {% if tutor.is_sick %}
+        <span class="badge badge-sick">🤒 На больничном — заявки не приходят</span>
+    {% elif tutor.is_on_vacation %}
+        <span class="badge badge-vacation">🏖 В отпуске — заявки не приходят</span>
+    {% else %}
+        <span class="badge badge-green">✓ Работаю — заявки принимаются</span>
+    {% endif %}
+
+    <p class="muted" style="color: var(--text-muted);">
+        Уходите в отпуск или заболели? Переключите статус —
+        на время вашего отсутствия ученики не смогут к вам записаться.
+    </p>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <form action="{% url 'accounts:toggle_status' %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="what" value="vacation">
+            <button class="btn {% if tutor.is_on_vacation %}btn-success{% else %}btn-warn{% endif %}" type="submit">
+                {% if tutor.is_on_vacation %}Вернуться к работе{% else %}Уйти в отпуск{% endif %}
+            </button>
+        </form>
+
+        <form action="{% url 'accounts:toggle_status' %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="what" value="sick">
+            <button class="btn {% if tutor.is_sick %}btn-success{% else %}btn-danger{% endif %}" type="submit">
+                {% if tutor.is_sick %}Вышел с больничного{% else %}Уйти на больничный{% endif %}
+            </button>
+        </form>
+    </div>
+
+    <hr style="border: none; border-top: 1.5px solid var(--border); margin: 14px 0;">
+
+    <p><b>Проверка анкеты:</b>
+        {% if tutor.moderation_status == "approved" %}
+            <span class="badge badge-green">Одобрена — вы в каталоге</span>
+        {% elif tutor.moderation_status == "pending" %}
+            <span class="badge badge-warn">На проверке у администратора</span>
+        {% else %}
+            <span class="badge badge-red">Отклонена: {{ tutor.moderation_comment|default:"без комментария" }}</span>
+        {% endif %}
+    </p>
+</div>
+
+<div class="card">
+    <h2>Мои предметы и цены</h2>
+    <p class="muted" style="color: var(--text-muted);">
+        Вы сами назначаете цены на занятия 45, 60 и 90 минут —
+        они зависят от вашей квалификации и опыта.
+    </p>
+
+    <table class="table">
+        <tr><th>Предмет</th><th>Готовит к</th><th>45 мин</th><th>60 мин</th><th>90 мин</th><th></th></tr>
+        {% for item in subjects %}
+        <tr>
+            <td>{{ item.subject }}</td>
+            <td>{{ item.get_level_display }}</td>
+            <td>{{ item.price_45|floatformat:"-2" }} ₽</td>
+            <td>{{ item.price_60|floatformat:"-2" }} ₽</td>
+            <td>{{ item.price_90|floatformat:"-2" }} ₽</td>
+            <td>
+                <form method="post" action="{% url 'catalog:subject_delete' item.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-danger btn-small" type="submit">Убрать</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">Предметов пока нет — добавьте первый!</td></tr>
+        {% endfor %}
+    </table>
+
+    <p style="margin-top: 12px;">
+        <a class="btn btn-primary" href="{% url 'catalog:subject_add' %}">+ Добавить предмет</a>
+    </p>
+</div>
+
+<div class="card">
+    <h2>Полезные ссылки</h2>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a class="btn btn-outline" href="{% url 'schedule:slot_manage' %}">Моё расписание (слоты)</a>
+        <a class="btn btn-outline" href="{% url 'bookings:incoming' %}">Входящие заявки</a>
+        <a class="btn btn-outline" href="{% url 'accounts:profile_edit' %}">Редактировать анкету</a>
+        <a class="btn btn-outline" href="{% url 'catalog:tutor_detail' tutor.slug %}">Как меня видят ученики</a>
+    </div>
+</div>
+{% endblock %}

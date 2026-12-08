@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+
+{% block title %}Мой профиль — LessonIZI{% endblock %}
+
+{% block content %}
+<h1>Профиль ученика</h1>
+
+<div class="card">
+    <p><b>Имя:</b> {{ user.get_full_name|default:user.username }}</p>
+    <p><b>Эл. почта:</b> {{ user.email|default:"—" }}</p>
+    <p><b>Класс / цель:</b> {{ student.grade_or_goal|default:"не указано" }}</p>
+    <p><b>Город:</b> {{ student.city|default:"—" }}</p>
+    <p><b>Телефон:</b> {{ user.phone|default:"—" }}</p>
+
+    <div style="margin-top: 14px;">
+        <a class="btn btn-outline" href="{% url 'accounts:profile_edit' %}">Редактировать профиль</a>
+        <a class="btn btn-primary" href="{% url 'bookings:my_requests' %}">Мои заявки</a>
+        <a class="btn btn-outline" href="{% url 'catalog:favorite_list' %}">Избранное</a>
+    </div>
+</div>
+
+<p>
+    Ищете репетитора? <a href="{% url 'catalog:tutor_list' %}">Открыть каталог</a> —
+    там можно отфильтровать по предмету, цене и городу.
+</p>
+{% endblock %}

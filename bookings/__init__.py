@@ -1,0 +1,1 @@
+from .apps import BookingsConfig  # noqa: F401

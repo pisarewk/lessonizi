@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+
+{% block title %}Запись закрыта — LessonIZI{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+    <h1>Запись недоступна</h1>
+    <p>
+        Репетитор <b>{{ tutor.user.get_full_name|default:tutor.user.username }}</b>
+        сейчас не принимает заявки:
+    </p>
+    <p>
+        {% if tutor.is_sick %}
+            <span class="badge badge-sick">🤒 На больничном</span>
+        {% else %}
+            <span class="badge badge-vacation">🏖 В отпуске</span>
+        {% endif %}
+    </p>
+    <p>Загляните позже или выберите другого репетитора в <a href="{% url 'catalog:tutor_list' %}">каталоге</a>.</p>
+</div>
+{% endblock %}

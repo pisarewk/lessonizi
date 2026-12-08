@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+
+{% block title %}Добавить предмет — LessonIZI{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 540px;">
+    <h1>Добавить предмет</h1>
+    <p class="muted">Новый предмет появится в справочнике и станет доступен репетиторам для добавления в анкеты.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <p>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                {{ field.errors }}
+            </p>
+        {% endfor %}
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Добавить предмет</button>
+            <a class="btn btn-outline" href="{% url 'accounts:admin_panel' %}">Назад</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

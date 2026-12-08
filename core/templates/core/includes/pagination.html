@@ -1,0 +1,17 @@
+{# Простые пагинационные ссылки «назад / вперёд» #}
+{% if page.paginator.num_pages > 1 %}
+<div class="pagination">
+
+    {% if page.has_previous %}
+        {# сохраняем текущие фильтры в ссылке #}
+        <a href="?page={{ page.previous_page_number }}&{{ query_string }}" class="page-link">← Назад</a>
+    {% endif %}
+
+    <span class="page-info">Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+
+    {% if page.has_next %}
+        <a href="?page={{ page.next_page_number }}&{{ query_string }}" class="page-link">Вперёд →</a>
+    {% endif %}
+
+</div>
+{% endif %}

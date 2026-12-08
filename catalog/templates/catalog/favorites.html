@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+
+{% block title %}Избранное — LessonIZI{% endblock %}
+
+{% block content %}
+<h1>Избранные репетиторы</h1>
+
+{% if tutors %}
+    <div class="card-grid">
+        {% for tutor in tutors %}
+            {% include "catalog/_tutor_card.html" %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <p>В избранном пусто. Найдите подходящего репетитора в
+            <a href="{% url 'catalog:tutor_list' %}">каталоге</a> и нажмите «♡ В избранное».</p>
+    </div>
+{% endif %}
+{% endblock %}

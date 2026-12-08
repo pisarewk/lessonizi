@@ -1,0 +1,56 @@
+{% extends "core/base.html" %}
+
+{% block title %}Моё расписание — LessonIZI{% endblock %}
+
+{% block content %}
+<h1>Моё расписание</h1>
+
+<div class="card">
+    <h2>Новый слот</h2>
+    <p class="muted" style="color: var(--text-muted);">
+        Рабочее время платформы: <b>с 09:00 до 21:00</b>.
+        {% if tutor.work_schedule == "2/2" %}
+            Вы работаете «2 через 2»: слоты можно создавать только на рабочие дни цикла.
+        {% endif %}
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <p>{{ form.start_at.label }} {{ form.start_at }} {{ form.start_at.errors }}</p>
+            <p>{{ form.end_at.label }} {{ form.end_at }} {{ form.end_at.errors }}</p>
+        </div>
+        <button class="btn btn-primary" type="submit">Создать слот</button>
+    </form>
+</div>
+
+<h2>Мои слоты</h2>
+
+{% if slots %}
+<table class="table">
+    <tr><th>Дата</th><th>Начало</th><th>Конец</th><th>Статус</th><th></th></tr>
+    {% for slot in slots %}
+    <tr>
+        <td>{{ slot.start_at|date:"d.m.Y" }}</td>
+        <td>{{ slot.start_at|date:"H:i" }}</td>
+        <td>{{ slot.end_at|date:"H:i" }}</td>
+        <td>
+            {% if slot.status == "free" %}<span class="badge badge-green">Свободен</span>
+            {% else %}<span class="badge badge-info">Занят заявкой</span>{% endif %}
+        </td>
+        <td>
+            {% if slot.status == "free" %}
+            <form method="post" action="{% url 'schedule:slot_cancel' slot.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-danger btn-small" type="submit">Отменить</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="card"><p>Слотов пока нет. Создайте первый — и ученики смогут к вам записаться.</p></div>
+{% endif %}
+{% endblock %}

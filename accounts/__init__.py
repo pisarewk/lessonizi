@@ -1,0 +1,1 @@
+from .apps import AccountsConfig  # noqa: F401

@@ -1,0 +1,115 @@
+{% extends "core/base.html" %}
+
+{% block title %}Каталог репетиторов — LessonIZI{% endblock %}
+
+{% block content %}
+
+<div class="catalog-head">
+    <h1>Каталог репетиторов</h1>
+    <p class="catalog-lead">
+        Честные цены за 45, 60 и 90 минут и отзывы только от реальных учеников.
+    </p>
+</div>
+
+{# ── Панель подбора ──────────────────────────────────── #}
+<form method="get" class="filter-panel">
+    <div class="filter-head">
+        <div class="filter-title">
+            <span class="filter-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            </span>
+            <h2>Подбор репетитора</h2>
+        </div>
+        <a class="filter-reset" href="{% url 'catalog:tutor_list' %}">Сбросить всё ✕</a>
+    </div>
+
+    <div class="filter-grid">
+        <div class="f-field">
+            <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+            {{ form.subject }}
+            {{ form.subject.errors }}
+        </div>
+
+        <div class="f-field">
+            <label for="{{ form.level.id_for_label }}">{{ form.level.label }}</label>
+            {{ form.level }}
+            {{ form.level.errors }}
+        </div>
+
+        <div class="f-field">
+            <label for="{{ form.fmt.id_for_label }}">{{ form.fmt.label }}</label>
+            {{ form.fmt }}
+            {{ form.fmt.errors }}
+        </div>
+
+        <div class="f-field f-span2">
+            <label>Цена за 60 минут, ₽</label>
+            <div class="price-range">
+                {{ form.price_min }}
+                <span class="price-dash" aria-hidden="true">—</span>
+                {{ form.price_max }}
+            </div>
+            {{ form.price_min.errors }} {{ form.price_max.errors }}
+        </div>
+
+        <div class="f-field">
+            <label for="{{ form.min_rating.id_for_label }}">{{ form.min_rating.label }}</label>
+            {{ form.min_rating }}
+            {{ form.min_rating.errors }}
+        </div>
+
+        <div class="f-field f-span2">
+            <label for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>
+            {{ form.city }}
+            {{ form.city.errors }}
+        </div>
+
+        <div class="f-field f-submit">
+            {# сохраняем текущую сортировку при отправке фильтров #}
+            <input type="hidden" name="sort" value="{{ sort }}">
+            <button class="btn btn-primary btn-xl f-find" type="submit">
+                Найти репетитора <span aria-hidden="true">→</span>
+            </button>
+        </div>
+    </div>
+
+    {{ form.non_field_errors }}
+</form>
+
+{# ── Счётчик и сортировка ────────────────────────────── #}
+<div class="catalog-toolbar">
+    <span class="catalog-count">
+        {% if page.paginator.count %}
+            Найдено репетиторов: <b>{{ page.paginator.count }}</b>
+        {% else %}
+            Пока никого не найдено
+        {% endif %}
+    </span>
+
+    <div class="sort-row">
+        <span class="sort-label">Сортировать:</span>
+        <a class="sort-chip{% if not sort %} active{% endif %}"
+           href="?{% if query_string %}{{ query_string }}&amp;{% endif %}sort=">по рейтингу</a>
+        <a class="sort-chip{% if sort == 'price' %} active{% endif %}"
+           href="?{% if query_string %}{{ query_string }}&amp;{% endif %}sort=price">по цене</a>
+        <a class="sort-chip{% if sort == 'experience' %} active{% endif %}"
+           href="?{% if query_string %}{{ query_string }}&amp;{% endif %}sort=experience">по стажу</a>
+    </div>
+</div>
+
+{# ── Карточки ─────────────────────────────────────────── #}
+<div class="card-grid">
+    {% for tutor in page.object_list %}
+        {% include "catalog/_tutor_card.html" %}
+    {% empty %}
+        <div class="card empty-card">
+            <h3>Никого не нашлось 🙁</h3>
+            <p>Попробуйте ослабить фильтры: расширить цену или убрать город.</p>
+            <p><a class="btn btn-outline" href="{% url 'catalog:tutor_list' %}">Сбросить фильтры</a></p>
+        </div>
+    {% endfor %}
+</div>
+
+{% include "core/includes/pagination.html" %}
+
+{% endblock %}

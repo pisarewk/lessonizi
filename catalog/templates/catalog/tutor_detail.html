@@ -1,0 +1,145 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}{{ tutor.user.get_full_name|default:tutor.user.username }} — репетитор — LessonIZI{% endblock %}
+
+{% block content %}
+<h1>{{ tutor.user.get_full_name|default:tutor.user.username }}</h1>
+
+{% if tutor.status_label %}
+    {% if tutor.is_sick %}
+        <p><span class="badge badge-sick">🤒 На больничном — запись закрыта</span></p>
+    {% else %}
+        <p><span class="badge badge-vacation">🏖 В отпуске — запись закрыта</span></p>
+    {% endif %}
+{% elif tutor.moderation_status != "approved" %}
+    <p><span class="badge badge-warn">Анкета ещё не проверена администратором</span></p>
+{% endif %}
+
+<div class="card">
+    <div class="card-top">
+        {% if tutor.photo %}
+            <img class="tutor-photo" style="width:120px;height:120px;" src="{{ tutor.photo.url }}" alt="Фото">
+        {% else %}
+            <div class="photo-placeholder" style="width:120px;height:120px;">
+                <img src="{% static 'img/avatar-teacher.png' %}" alt="Репетитор">
+            </div>
+        {% endif %}
+
+        <div>
+            <p style="margin: 0;">
+                <b>Город:</b> {{ tutor.city }} ·
+                <b>Формат:</b> {{ tutor.get_format_display }} ·
+                <b>Стаж:</b> {{ tutor.experience_years }} лет
+            </p>
+            <p style="margin: 4px 0 0;">
+                <b>График:</b> {{ tutor.get_work_schedule_display }}
+            </p>
+            <p style="margin: 4px 0 0;">
+                {% if avg_rating %}
+                    <span class="stars">
+                        {% for i in "12345" %}{% if avg_rating >= forloop.counter %}★{% else %}☆{% endif %}{% endfor %}
+                    </span>
+                    <b>{{ avg_rating }}</b> — по {{ reviews|length }} отзыв{{ reviews|length|pluralize:"у,ов" }}
+                {% else %}
+                    отзывов пока нет — станьте первым учеником!
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    {% if tutor.bio %}
+        <p style="margin-top: 14px;">{{ tutor.bio|linebreaksbr }}</p>
+    {% endif %}
+
+    {% if user.is_authenticated and user.is_student %}
+        <form method="post" action="{% url 'catalog:favorite_toggle' tutor.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% if in_favorites %}
+                <button class="btn btn-outline" type="submit">♥ Убрать из избранного</button>
+            {% else %}
+                <button class="btn btn-outline" type="submit">♡ В избранное</button>
+            {% endif %}
+        </form>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Предметы и цены</h2>
+    <table class="table">
+        <tr><th>Предмет</th><th>Готовит к</th><th>45 мин</th><th>60 мин</th><th>1 ч 30 мин</th></tr>
+        {% for item in subjects %}
+        <tr>
+            <td>{{ item.subject }}</td>
+            <td>{{ item.get_level_display }}</td>
+            <td>{{ item.price_45|floatformat:"-2" }} ₽</td>
+            <td>{{ item.price_60|floatformat:"-2" }} ₽</td>
+            <td>{{ item.price_90|floatformat:"-2" }} ₽</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Предметы не указаны.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% if not user.is_authenticated %}
+    <div class="card">
+        <p>Хотите записаться? <a href="{% url 'accounts:register' %}">Зарегистрируйтесь как ученик</a> —
+            это займёт минуту.</p>
+    </div>
+{% elif user.is_student %}
+    {% if tutor.can_take_students %}
+        <p style="margin: 16px 0;">
+            <a class="btn btn-primary" href="{% url 'bookings:create' tutor.slug %}">
+                Записаться на занятие (45 / 60 / 90 минут)
+            </a>
+        </p>
+    {% else %}
+        <p class="message message-warning">
+            Сейчас репетитор не принимает заявки (отпуск или больничный).
+        </p>
+    {% endif %}
+{% endif %}
+
+<div class="card">
+    <h2>Свободное время</h2>
+    {% if slots %}
+        <table class="table">
+            <tr><th>Дата</th><th>Время</th><th>Длина окна</th></tr>
+            {% for slot in slots %}
+            <tr>
+                <td>{{ slot.start_at|date:"d.m.Y (D)" }}</td>
+                <td>{{ slot.start_at|date:"H:i" }} — {{ slot.end_at|date:"H:i" }}</td>
+                <td>{{ slot.duration_hours }} ч</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>Свободных слотов нет — репетитор скоро добавит новое время.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Отзывы учеников</h2>
+
+    {% for review in reviews %}
+        <div class="card" style="background: #fafbff;">
+            <p style="margin: 0;">
+                <b>{{ review.lesson_request.student.user }}</b>
+                <span class="stars">{{ review.stars }}</span>
+                <span class="muted" style="color: var(--text-muted);">{{ review.created_at|date:"d.m.Y" }}</span>
+            </p>
+            <p style="margin: 6px 0 0;">«{{ review.comment|default:"Без текста — просто оценка." }}»</p>
+
+            {% if review.tutor_reply %}
+                <p style="margin: 8px 0 0; padding-left: 12px; border-left: 3px solid var(--primary);">
+                    <b style="color: var(--primary-dark);">Ответ репетитора:</b> {{ review.tutor_reply }}
+                </p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Отзывов пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}

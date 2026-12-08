@@ -1,0 +1,64 @@
+{% extends "core/base.html" %}
+
+{% block title %}Входящие заявки — LessonIZI{% endblock %}
+
+{% block content %}
+<h1>Входящие заявки</h1>
+
+<div class="card" style="display: flex; gap: 16px; flex-wrap: wrap; text-align: center;">
+    <div><b style="font-size: 22px; color: var(--warning);">{{ stats.new }}</b><br>новых</div>
+    <div><b style="font-size: 22px; color: var(--primary);">{{ stats.accepted }}</b><br>принятых</div>
+    <div><b style="font-size: 22px; color: var(--success);">{{ stats.completed }}</b><br>проведённых</div>
+</div>
+
+{% if requests %}
+<table class="table">
+    <tr>
+        <th>Ученик</th><th>Предмет</th><th>Занятие</th>
+        <th>Длительность</th><th>Цена</th><th>Сообщение</th><th>Статус</th><th>Действия</th>
+    </tr>
+    {% for req in requests %}
+    <tr>
+        <td>{{ req.student.user.get_full_name|default:req.student.user.username }}</td>
+        <td>{{ req.tutor_subject.subject }}<br><span class="muted" style="color:var(--text-muted);">{{ req.tutor_subject.get_level_display }}</span></td>
+        <td>{{ req.lesson_start|date:"d.m.Y H:i" }}<br>— {{ req.lesson_end|date:"H:i" }}</td>
+        <td>{{ req.duration }} мин</td>
+        <td>{{ req.price|floatformat:"-2" }} ₽</td>
+        <td style="max-width: 220px;">{{ req.message|default:"—"|truncatewords:12 }}</td>
+        <td>
+            {% if req.status == "pending" %}<span class="badge badge-warn">Новая</span>
+            {% elif req.status == "accepted" %}<span class="badge badge-info">Принята</span>
+            {% elif req.status == "completed" %}<span class="badge badge-purple">Проведена</span>
+            {% elif req.status == "rejected" %}<span class="badge badge-red">Отклонена</span>
+            {% else %}<span class="badge badge-gray">{{ req.get_status_display }}</span>{% endif %}
+        </td>
+        <td>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                {% if req.status == "pending" %}
+                    <form method="post" action="{% url 'bookings:accept' req.pk %}">
+                        {% csrf_token %}<button class="btn btn-success btn-small">Принять</button>
+                    </form>
+                    <form method="post" action="{% url 'bookings:reject' req.pk %}">
+                        {% csrf_token %}<button class="btn btn-danger btn-small">Отклонить</button>
+                    </form>
+                {% elif req.status == "accepted" %}
+                    {% if req.lesson_end <= stats.now %}
+                        <form method="post" action="{% url 'bookings:complete' req.pk %}">
+                            {% csrf_token %}<button class="btn btn-primary btn-small">Проведено!</button>
+                        </form>
+                    {% else %}
+                        <span class="muted" style="color:var(--text-muted);">ждём занятия</span>
+                    {% endif %}
+                    <form method="post" action="{% url 'bookings:cancel' req.pk %}">
+                        {% csrf_token %}<button class="btn btn-warn btn-small">Отменить</button>
+                    </form>
+                {% endif %}
+            </div>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="card"><p>Заявок пока нет. Добавьте предметы и свободные слоты — ученики увидят вас в каталоге.</p></div>
+{% endif %}
+{% endblock %}

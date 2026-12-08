@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Редактирование профиля — LessonIZI{% endblock %}
+
+{% block content %}
+<div class="profile-edit-head">
+    <h1>Редактирование профиля</h1>
+    <p>Здесь вы можете изменить свои контактные данные и анкету.</p>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="card profile-edit-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <h2 class="form-section-title">Контактные данные</h2>
+    <div class="contact-grid">
+        <p>
+            <label for="email">Электронная почта</label>
+            <input type="email" id="email" name="email" value="{{ user_obj.email|default:'' }}" required>
+        </p>
+        <p>
+            <label for="phone">Телефон</label>
+            <input type="text" id="phone" name="phone" value="{{ user_obj.phone|default:'' }}" maxlength="20">
+        </p>
+    </div>
+
+    <h2 class="form-section-title">
+        {% if user_obj.is_tutor %}Анкета репетитора{% else %}Профиль ученика{% endif %}
+    </h2>
+
+    {% for field in form %}
+        <p>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {{ field.errors }}
+        </p>
+    {% endfor %}
+
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Сохранить изменения</button>
+        <a class="btn btn-outline" href="{% url 'accounts:profile' %}">Отмена</a>
+    </div>
+</form>
+
+{% endblock %}

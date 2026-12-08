@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LessonIZI — удобная платформа для поиска репетиторов, записи на занятия и управления расписанием.">
+    <title>{% block title %}LessonIZI — платформа поиска репетиторов{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {# Фавикон: SVG для современных браузеров, ICO — для старых, PNG — для Android/PWA #}
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/favicon-192.png' %}">
+    <link rel="manifest" href="{% static 'img/site.webmanifest' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+{% include "core/includes/navbar.html" %}
+
+<div class="container message-container">
+    {% include "core/includes/messages.html" %}
+</div>
+
+<main class="{% block main_class %}container page-shell{% endblock %}">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div>
+            <a class="footer-logo" href="{% url 'core:home' %}">
+                <span class="logo-mark">L</span> LessonIZI
+            </a>
+            <p>Платформа для поиска репетиторов, записи на уроки и удобной работы с расписанием.</p>
+            <p class="footer-copy">© 2026 LessonIZI</p>
+        </div>
+        <div>
+            <h4>Продукт</h4>
+            <a href="{% url 'catalog:tutor_list' %}">Каталог</a>
+            <a href="{% url 'accounts:register' %}">Создать аккаунт</a>
+            <a href="{% url 'accounts:login' %}">Войти</a>
+        </div>
+        <div>
+            <h4>Для учеников</h4>
+            <a href="{% url 'catalog:tutor_list' %}">Подобрать репетитора</a>
+            <a href="{% url 'bookings:my_requests' %}">Мои занятия</a>
+            <a href="{% url 'catalog:favorite_list' %}">Избранное</a>
+        </div>
+        <div>
+            <h4>Для репетиторов</h4>
+            <a href="{% url 'schedule:slot_manage' %}">Расписание</a>
+            <a href="{% url 'bookings:incoming' %}">Заявки</a>
+            <a href="{% url 'accounts:profile' %}">Кабинет</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

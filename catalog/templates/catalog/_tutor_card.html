@@ -1,0 +1,61 @@
+{% load static %}
+<div class="tutor-card card">
+    {% if tutor.status_label %}
+        {% if tutor.is_sick %}
+            <span class="badge badge-sick badge-float">на больничном</span>
+        {% else %}
+            <span class="badge badge-vacation badge-float">в отпуске</span>
+        {% endif %}
+    {% endif %}
+
+    <div class="tutor-cover">
+        {% if tutor.photo %}
+            <img class="tutor-photo" src="{{ tutor.photo.url }}" alt="Фото {{ tutor.user }}">
+        {% else %}
+            <div class="photo-placeholder">
+                <img src="{% static 'img/avatar-teacher.png' %}" alt="Репетитор">
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="tutor-card-body">
+        <div class="tutor-meta">
+            <span>{{ tutor.city }}</span>
+            <span>{{ tutor.get_format_display }}</span>
+        </div>
+        <h3>
+            <a href="{% url 'catalog:tutor_detail' tutor.slug %}">
+                {{ tutor.user.get_full_name|default:tutor.user.username }}
+            </a>
+        </h3>
+
+        <div class="rating-line">
+            {% if tutor.avg_rating %}
+                <span class="stars">
+                    {% for i in "12345" %}{% if tutor.avg_rating >= forloop.counter %}★{% else %}☆{% endif %}{% endfor %}
+                </span>
+                <b>{{ tutor.avg_rating|floatformat:1 }}</b>
+                <span class="muted">{{ tutor.reviews_count }} отзыв{{ tutor.reviews_count|pluralize:"а,ов" }}</span>
+            {% else %}
+                <span class="stars">☆☆☆☆☆</span>
+                <span class="muted">отзывов пока нет</span>
+            {% endif %}
+        </div>
+
+        <div class="subject-chips">
+            {% for item in tutor.subjects.all %}
+                {% if item.is_active %}
+                    <span>{{ item.subject }} · {{ item.get_level_display }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="tutor-bottom">
+            <div>
+                <small>стаж</small>
+                <b>{{ tutor.experience_years }} лет</b>
+            </div>
+            <a class="btn btn-primary btn-small" href="{% url 'catalog:tutor_detail' tutor.slug %}">Записаться</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,194 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Панель администратора — LessonIZI{% endblock %}
+{% block body_class %}admin-body{% endblock %}
+
+{% block content %}
+
+<div class="admin-head">
+    <h1>🛡 Панель администратора</h1>
+    <p>Модерация анкет, отзывы, пользователи и справочник предметов — в одном месте.</p>
+</div>
+
+{# ── Быстрые счётчики ──────────────────────────────── #}
+<div class="admin-stats">
+    <div class="admin-stat">
+        <b>{{ stats.tutors_total }}</b><span>всего репетиторов</span>
+    </div>
+    <div class="admin-stat stat-warn">
+        <b>{{ stats.tutors_pending }}</b><span>анкет на проверке</span>
+    </div>
+    <div class="admin-stat stat-success">
+        <b>{{ stats.tutors_approved }}</b><span>одобренных анкет</span>
+    </div>
+    <div class="admin-stat stat-danger">
+        <b>{{ stats.reviews_hidden }}</b><span>скрытых отзывов</span>
+    </div>
+</div>
+
+{# ── Анкеты на модерацию ──────────────────────────── #}
+<div class="card admin-card">
+    <h2>Анкеты на проверку {% if stats.tutors_pending %}<span class="badge badge-warn">{{ stats.tutors_pending }}</span>{% endif %}</h2>
+
+    {% if pending %}
+    <table class="table">
+        <tr><th>Репетитор</th><th>Город</th><th>Стаж</th><th>Образование</th><th>Действия</th></tr>
+        {% for tutor in pending %}
+        <tr>
+            <td>
+                <b>{{ tutor.user.get_full_name|default:tutor.user.username }}</b>
+                <div class="muted">{{ tutor.user.email }}</div>
+            </td>
+            <td>{{ tutor.city }}</td>
+            <td>{{ tutor.experience_years }} лет</td>
+            <td>{{ tutor.education|truncatewords:8 }}</td>
+            <td>
+                <div class="admin-actions">
+                    <form method="post" action="{% url 'accounts:admin_moderate' tutor.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="approve">
+                        <button class="btn btn-success btn-small" type="submit">Одобрить</button>
+                    </form>
+                    <form method="post" action="{% url 'accounts:admin_moderate' tutor.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+                        <button class="btn btn-danger btn-small" type="submit">Отклонить</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted">Анкет на проверку нет. Все репетиторы проверены! ✅</p>
+    {% endif %}
+
+    {% if rejected %}
+    <h3 class="mt">Отклонённые анкеты</h3>
+    <table class="table">
+        <tr><th>Репетитор</th><th>Причина</th><th>Действие</th></tr>
+        {% for tutor in rejected %}
+        <tr>
+            <td>{{ tutor.user.get_full_name|default:tutor.user.username }}</td>
+            <td>{{ tutor.moderation_comment|default:"без комментария" }}</td>
+            <td>
+                <form method="post" action="{% url 'accounts:admin_moderate' tutor.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+                    <button class="btn btn-outline btn-small" type="submit">Одобрить заново</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+</div>
+
+{# ── Отзывы ────────────────────────────────────────── #}
+<div class="card admin-card">
+    <h2>Отзывы {% if stats.reviews_total %}<span class="muted">({{ stats.reviews_total }} всего)</span>{% endif %}</h2>
+
+    {% if reviews %}
+    <table class="table">
+        <tr><th>Ученик</th><th>Репетитор</th><th>Оценка</th><th>Текст</th><th>Статус</th><th>Действие</th></tr>
+        {% for review in reviews %}
+        <tr>
+            <td>{{ review.lesson_request.student.user.username }}</td>
+            <td>{{ review.lesson_request.tutor.user.username }}</td>
+            <td><span class="stars">{% for i in "12345" %}{% if review.rating >= forloop.counter %}★{% else %}☆{% endif %}{% endfor %}</span></td>
+            <td>{{ review.comment|default:"без текста"|truncatewords:14 }}</td>
+            <td>
+                {% if review.is_published %}<span class="badge badge-success">опубликован</span>
+                {% else %}<span class="badge badge-gray">скрыт</span>{% endif %}
+            </td>
+            <td>
+                <form method="post" action="{% url 'accounts:admin_review' review.pk %}">
+                    {% csrf_token %}
+                    {% if review.is_published %}
+                    <input type="hidden" name="action" value="hide">
+                    <button class="btn btn-warn btn-small" type="submit">Скрыть</button>
+                    {% else %}
+                    <input type="hidden" name="action" value="show">
+                    <button class="btn btn-success btn-small" type="submit">Показать</button>
+                    {% endif %}
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted">Отзывов пока нет.</p>
+    {% endif %}
+</div>
+
+{# ── Пользователи (только блокировка) ─────────────── #}
+<div class="card admin-card">
+    <h2>Пользователи</h2>
+    <table class="table">
+        <tr><th>Логин</th><th>Роль</th><th>Email</th><th>Статус</th><th>Действие</th></tr>
+        {% for u in users %}
+        <tr>
+            <td><code>{{ u.username }}</code></td>
+            <td>
+                {% if u.role == 'tutor' %}<span class="badge badge-info">репетитор</span>
+                {% elif u.role == 'student' %}<span class="badge badge-success">ученик</span>
+                {% else %}<span class="badge badge-purple">админ</span>{% endif %}
+            </td>
+            <td>{{ u.email|default:"—" }}</td>
+            <td>
+                {% if u.is_blocked %}<span class="badge badge-danger">заблокирован</span>
+                {% else %}<span class="badge badge-success">активен</span>{% endif %}
+            </td>
+            <td>
+                {% if u.pk != request.user.pk %}
+                <form method="post" action="{% url 'accounts:admin_block' u.pk %}">
+                    {% csrf_token %}
+                    {% if u.is_blocked %}
+                    <input type="hidden" name="action" value="unblock">
+                    <button class="btn btn-success btn-small" type="submit">Разблокировать</button>
+                    {% else %}
+                    <input type="hidden" name="action" value="block">
+                    <button class="btn btn-danger btn-small" type="submit" onclick="return confirm('Заблокировать {{ u.username }}? Он не сможет войти.');">Блокировать</button>
+                    {% endif %}
+                </form>
+                {% else %}
+                <span class="muted">это вы</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{# ── Справочник предметов ─────────────────────────── #}
+<div class="card admin-card">
+    <h2>Справочник предметов</h2>
+    <a class="btn btn-primary btn-small" href="{% url 'accounts:admin_subject_add' %}">+ Добавить предмет</a>
+
+    <table class="table mt">
+        <tr><th>Название</th><th>Категория</th><th>Статус</th><th>Действие</th></tr>
+        {% for subject in subjects %}
+        <tr>
+            <td><b>{{ subject.name }}</b></td>
+            <td>{{ subject.get_category_display }}</td>
+            <td>{% if subject.is_active %}<span class="badge badge-success">активен</span>
+                {% else %}<span class="badge badge-gray">скрыт</span>{% endif %}</td>
+            <td>
+                <form method="post" action="{% url 'accounts:admin_subject' subject.pk %}">
+                    {% csrf_token %}
+                    {% if subject.is_active %}
+                    <input type="hidden" name="action" value="hide">
+                    <button class="btn btn-warn btn-small" type="submit">Скрыть</button>
+                    {% else %}
+                    <input type="hidden" name="action" value="show">
+                    <button class="btn btn-success btn-small" type="submit">Показать</button>
+                    {% endif %}
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

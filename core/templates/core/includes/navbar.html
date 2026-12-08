@@ -1,0 +1,44 @@
+<nav class="navbar">
+    <div class="container nav-wrap">
+        <a class="logo" href="{% url 'core:home' %}" aria-label="LessonIZI на главную">
+            <span class="logo-mark">L</span>
+            <span>Lesson<span class="logo-accent">IZI</span></span>
+        </a>
+
+        <button class="burger" type="button" aria-label="Открыть меню"
+                onclick="document.getElementById('nav-menu').classList.toggle('open');">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="nav-menu" id="nav-menu">
+            <a href="{% url 'catalog:tutor_list' %}" class="nav-link">Репетиторы</a>
+            <a href="{% url 'core:home' %}#features" class="nav-link">Возможности</a>
+            <a href="{% url 'core:home' %}#students" class="nav-link">Ученикам</a>
+            <a href="{% url 'core:home' %}#tutors" class="nav-link">Репетиторам</a>
+
+            {% if user.is_authenticated %}
+                {% if user.role == 'admin' %}
+                    {# Меню администратора #}
+                    <a href="{% url 'accounts:admin_panel' %}" class="nav-link nav-admin">Админка</a>
+                {% elif user.is_student %}
+                    {# Меню ученика #}
+                    <a href="{% url 'bookings:my_requests' %}" class="nav-link">Мои заявки</a>
+                    <a href="{% url 'catalog:favorite_list' %}" class="nav-link">Избранное</a>
+                {% else %}
+                    {# Меню репетитора #}
+                    <a href="{% url 'bookings:incoming' %}" class="nav-link">Заявки</a>
+                    <a href="{% url 'schedule:slot_manage' %}" class="nav-link">Расписание</a>
+                {% endif %}
+                <a href="{% url 'accounts:profile' %}" class="nav-link nav-user">{{ user.username }}</a>
+                <form action="{% url 'accounts:logout' %}" method="post" class="inline-form">
+                    {% csrf_token %}
+                    <button class="btn btn-light" type="submit">Выйти</button>
+                </form>
+            {% else %}
+                {# Меню гостя #}
+                <a href="{% url 'accounts:login' %}" class="nav-link nav-login">Войти</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary nav-cta">Начать занятие</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

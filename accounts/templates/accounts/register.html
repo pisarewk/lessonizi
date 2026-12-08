@@ -1,0 +1,66 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Регистрация — LessonIZI{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block main_class %}auth-shell{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <div class="auth-illustration register-art">
+        <div class="illustration-circle"></div>
+        <div class="student-art">
+            <div class="planet">🌍</div>
+            <div class="student-head"></div>
+            <div class="student-book"></div>
+        </div>
+    </div>
+
+    <div class="auth-card auth-card-wide">
+        <div class="auth-mark"><span class="logo-mark">L</span></div>
+        <h1>Добро пожаловать в LessonIZI!</h1>
+        <p>Есть аккаунт? <a href="{% url 'accounts:login' %}">Авторизуйтесь</a></p>
+
+        <form method="post" class="pretty-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            {# Выбор роли: две большие плашки «Ученик» и «Учитель» с фото #}
+            <label class="role-question">Кто вы?</label>
+            <div class="role-plates">
+                <label class="role-plate">
+                    <input type="radio" name="role" value="student"
+                           {% if form.role.value != 'tutor' %}checked{% endif %}>
+                    <img src="{% static 'img/avatar-student.png' %}" alt="Ученик">
+                    <span>Ученик</span>
+                </label>
+                <label class="role-plate">
+                    <input type="radio" name="role" value="tutor"
+                           {% if form.role.value == 'tutor' %}checked{% endif %}>
+                    <img src="{% static 'img/avatar-teacher.png' %}" alt="Учитель">
+                    <span>Учитель</span>
+                </label>
+            </div>
+            {{ form.role.errors }}
+
+            {# Остальные поля формы #}
+            {% for field in form %}
+                {% if field.name != "role" %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <div class="pwd-field">
+                        {{ field }}
+                        {% if field.name == "password1" or field.name == "password2" %}
+                            <button type="button" class="pwd-toggle" aria-label="Показать пароль"
+                                    onclick="var p=this.previousElementSibling; p.type=p.type==='password'?'text':'password'; this.classList.toggle('on');">👁</button>
+                        {% endif %}
+                    </div>
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {{ field.errors }}
+                {% endif %}
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary full-btn">Создать аккаунт</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

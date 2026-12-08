@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+
+{% block title %}Запись на занятие — LessonIZI{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 680px;">
+    <h1>Запись к репетитору</h1>
+    <p>
+        <b>{{ tutor.user.get_full_name|default:tutor.user.username }}</b> —
+        {{ tutor.city }}, {{ tutor.get_format_display }}, стаж {{ tutor.experience_years }} лет.
+    </p>
+
+    <p class="muted" style="color: var(--text-muted);">
+        1. Выберите предмет · 2. Выберите свободное время ·
+        3. Выберите длительность занятия — 45, 60 или 90 минут.
+        Цена каждого варианта указана у вариантов.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <p>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                {{ field.errors }}
+            </p>
+        {% endfor %}
+
+        <button class="btn btn-primary" type="submit">Отправить заявку</button>
+        <a class="btn btn-outline" href="{% url 'catalog:tutor_detail' tutor.slug %}">Назад к анкете</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+from .apps import ScheduleConfig  # noqa: F401

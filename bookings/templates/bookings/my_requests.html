@@ -1,0 +1,51 @@
+{% extends "core/base.html" %}
+
+{% block title %}Мои заявки — LessonIZI{% endblock %}
+
+{% block content %}
+<h1>Мои заявки</h1>
+
+{% if requests %}
+<table class="table">
+    <tr>
+        <th>Репетитор</th><th>Предмет</th><th>Занятие</th>
+        <th>Длительность</th><th>Цена</th><th>Статус</th><th>Действия</th>
+    </tr>
+    {% for req in requests %}
+    <tr>
+        <td>{{ req.tutor.user.get_full_name|default:req.tutor.user.username }}</td>
+        <td>{{ req.tutor_subject.subject }}<br><span class="muted" style="color:var(--text-muted);">{{ req.tutor_subject.get_level_display }}</span></td>
+        <td>{{ req.lesson_start|date:"d.m.Y H:i" }}</td>
+        <td>{{ req.duration }} мин</td>
+        <td>{{ req.price|floatformat:"-2" }} ₽</td>
+        <td>
+            {% if req.status == "pending" %}<span class="badge badge-warn">Новая</span>
+            {% elif req.status == "accepted" %}<span class="badge badge-info">Принята</span>
+            {% elif req.status == "completed" %}<span class="badge badge-purple">Проведена</span>
+            {% elif req.status == "rejected" %}<span class="badge badge-red">Отклонена</span>
+            {% else %}<span class="badge badge-gray">{{ req.get_status_display }}</span>{% endif %}
+        </td>
+        <td>
+            {% if req.status == "pending" or req.status == "accepted" %}
+                <form method="post" action="{% url 'bookings:cancel' req.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-danger btn-small" type="submit">Отменить</button>
+                </form>
+            {% elif req.status == "completed" %}
+                {% if not req.review %}
+                    <a class="btn btn-success btn-small" href="{% url 'reviews:create' req.pk %}">Оставить отзыв</a>
+                {% else %}
+                    <span class="muted" style="color:var(--text-muted);">Отзыв оставлен</span>
+                {% endif %}
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="card">
+    <p>Заявок пока нет. <a href="{% url 'catalog:tutor_list' %}">Выберите репетитора</a>
+        и запишитесь на занятие 45, 60 или 90 минут!</p>
+</div>
+{% endif %}
+{% endblock %}

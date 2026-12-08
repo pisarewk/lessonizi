@@ -1,0 +1,255 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}LessonIZI — индивидуальные занятия с репетиторами{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+{% block main_class %}landing-main{% endblock %}
+
+{% block content %}
+
+<section class="landing-hero">
+    <div class="container hero-grid">
+        <div class="hero-copy reveal">
+            <div class="eyebrow">платформа для онлайн-занятий</div>
+            <h1>
+                Индивидуальные занятия
+                <span>с репетитором</span>
+                в одном окне
+            </h1>
+        </div>
+
+        <div class="hero-side reveal delay-1">
+            <p>
+                Найдите преподавателя, выберите удобное время, длительность урока
+                45, 60 или 90 минут и отправьте заявку. Всё расписание, цены,
+                отзывы и статусы занятий — в личном кабинете.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-xl" href="{% url 'catalog:tutor_list' %}">
+                    Подобрать репетитора <span>→</span>
+                </a>
+                <a class="hero-link" href="#features">Как проходит урок</a>
+            </div>
+            <div class="hero-checks">
+                <span>✓ Проверенные анкеты</span>
+                <span>✓ Цены за 45 / 60 / 90 минут</span>
+                <span>✓ Работа в браузере</span>
+                <span>✓ Отзывы только после занятий</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="lesson-window reveal delay-2">
+            <div class="window-url">🔒 lessonizi.ru/lesson/math-oge-9</div>
+            <div class="lesson-topbar">
+                <div class="lesson-brand"><span class="logo-mark small">L</span> LessonIZI</div>
+                <div class="lesson-menu"><span>Заявки</span><span>Расписание</span><span>Отзывы</span></div>
+                <div class="lesson-user">А</div>
+            </div>
+            <div class="lesson-content">
+                <aside class="lesson-sidebar">
+                    <h3>Алгебра · 9 класс</h3>
+                    <div class="switch"><b>Участники</b><span>Камеры</span></div>
+                    <div class="member teacher">
+                        <span class="member-left">
+                            <img class="member-photo" src="{% static 'img/avatar-teacher.png' %}" alt="Алла Григорьевна">
+                            Алла Григорьевна
+                        </span>
+                        <span class="member-plate">учитель</span>
+                    </div>
+                    <div class="member">
+                        <span class="member-left">
+                            <img class="member-photo" src="{% static 'img/avatar-student.png' %}" alt="Пётр">
+                            Пётр
+                        </span>
+                        <span class="member-plate plate-student">ученик</span>
+                    </div>
+                    <div class="member">
+                        <span class="member-left">
+                            <img class="member-photo" src="{% static 'img/avatar-student-girl.png' %}" alt="Катя">
+                            Катя
+                        </span>
+                        <span class="member-plate plate-student">ученик</span>
+                    </div>
+                    <div class="lesson-price">60 минут · 1280 ₽</div>
+                </aside>
+                <div class="lesson-board">
+                    <div class="doc-title">§ 12. Теорема Виета</div>
+                    <div class="formula">x² + px + q = 0</div>
+                    <div class="formula blue">x₁ + x₂ = −p</div>
+                    <div class="formula green">x₁ · x₂ = q</div>
+                    <div class="board-line"></div>
+                </div>
+                <aside class="lesson-tools">
+                    <div class="tool active">✎</div><div class="tool">□</div><div class="tool">T</div><div class="tool">↗</div>
+                    <div class="palette"><i></i><i></i><i></i><i></i></div>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="soft-section" id="features">
+    <div class="container">
+        <h2 class="section-title reveal">Всё для урока уже внутри</h2>
+        <p class="section-lead reveal">Ничего не нужно устанавливать заранее. Откройте занятие — и все нужные инструменты будут под рукой.</p>
+
+        <div class="feature-grid">
+            <article class="feature-card reveal">
+                <div class="feature-preview board-preview">
+                    <div class="color-panel"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <svg viewBox="0 0 260 140" aria-hidden="true">
+                        <path d="M22 92 C70 10, 102 128, 146 48" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
+                        <path d="M178 92 L205 32 L235 92" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+                    </svg>
+                    <div class="floating-toolbar">↖ ✋ ✎ ◇ ↗ T</div>
+                </div>
+                <h3>Интерактивная доска</h3>
+                <p>Пишите мышкой, стилусом или пальцем. Ученик сразу видит каждую линию, а материалы остаются после урока.</p>
+            </article>
+
+            <article class="feature-card reveal delay-1">
+                <div class="feature-preview video-preview">
+                    <div class="tab-row"><b>Участники</b><span>Камеры</span></div>
+                    <div class="video-grid">
+                        <div><img src="/media/tutor_photos/karpukhina.png" onerror="this.onerror=null;this.src='{% static 'img/avatar-teacher.png' %}'" alt="Алла"><span>Алла</span></div>
+                        <div class="online"><img src="{% static 'img/avatar-student.png' %}" alt="Пётр"><span>Пётр</span></div>
+                        <div><img src="{% static 'img/avatar-student-girl.png' %}" alt="Катя"><span>Катя</span></div>
+                        <div><img src="/media/tutor_photos/karpechenko.png" onerror="this.onerror=null;this.src='{% static 'img/avatar-teacher.png' %}'" alt="Лидия"><span>Лидия</span></div>
+                        <div><img src="/media/tutor_photos/gorbacheva.png" onerror="this.onerror=null;this.src='{% static 'img/avatar-teacher.png' %}'" alt="Вера"><span>Вера</span></div>
+                        <div><img src="/media/tutor_photos/asmolovskaya.png" onerror="this.onerror=null;this.src='{% static 'img/avatar-teacher.png' %}'" alt="Ксения"><span>Ксения</span></div>
+                    </div>
+                </div>
+                <h3>Видео и демонстрация экрана</h3>
+                <p>Репетитор может объяснять голосом, показывать экран и контролировать ход урока прямо из кабинета.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="container audience-section" id="students">
+    <h2 class="section-title reveal">Для учеников и родителей</h2>
+    <div class="audience-grid">
+        <article class="audience-card reveal">
+            <div class="audience-head">
+                <img class="audience-photo" src="{% static 'img/avatar-student.png' %}" alt="Ученик">
+                <span class="badge role-badge badge-role-student">Ученик</span>
+            </div>
+            <h3>Ученику — всё для занятия в одной вкладке</h3>
+            <ul class="clean-list">
+                <li>Запись на удобный свободный слот репетитора</li>
+                <li>Выбор длительности: 45, 60 или 90 минут</li>
+                <li>Понятный статус заявки: новая, принята, проведена</li>
+                <li>Отзывы только после настоящего занятия</li>
+            </ul>
+        </article>
+        <article class="audience-card reveal delay-1" id="tutors">
+            <div class="audience-head">
+                <img class="audience-photo" src="{% static 'img/avatar-teacher.png' %}" alt="Репетитор">
+                <span class="badge role-badge badge-role-tutor">Репетитор</span>
+            </div>
+            <h3>Репетитору — расписание, цены и заявки</h3>
+            <ul class="clean-list">
+                <li>График 2 через 2 и рабочее время с 09:00 до 21:00</li>
+                <li>Свои цены для 45, 60 и 90 минут</li>
+                <li>Плашки «в отпуске» и «на больничном»</li>
+                <li>Предметы: ОГЭ, ЕГЭ, школа, вуз, языки</li>
+            </ul>
+        </article>
+    </div>
+</section>
+
+<section class="blue-panel">
+    <div class="container blue-grid">
+        <div class="reveal">
+            <div class="eyebrow light">после урока</div>
+            <h2>Всё сохранилось</h2>
+            <p>Заявка, цена, длительность, статус и отзыв остаются в системе. Ученик видит историю, а репетитор понимает, какие занятия уже проведены.</p>
+            <a href="{% url 'accounts:register' %}" class="btn btn-white">Создать аккаунт →</a>
+        </div>
+        <div class="mini-dashboard reveal delay-1">
+            <div class="dash-row"><b>Карпухина Алла Григорьевна</b><span class="badge badge-green">работает</span></div>
+            <div class="dash-row"><span>Математика · ЕГЭ</span><b>90 мин · 1500 ₽</b></div>
+            <div class="dash-row"><span>15:00 — 18:00</span><span class="badge badge-info">принята</span></div>
+            <div class="dash-calendar">
+                <span>пн</span><span>вт</span><span class="active">ср</span><span>чт</span><span>пт</span><span>сб</span><span>вс</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container tutors-section">
+    <div class="section-row">
+        <div>
+            <h2 class="section-title reveal">Преподаватели, которым доверяют</h2>
+            <p class="section-lead reveal">Показываем опыт, формат, цены и реальные отзывы — выбор становится спокойнее.</p>
+        </div>
+        <a class="btn btn-light" href="{% url 'catalog:tutor_list' %}">Смотреть всех</a>
+    </div>
+
+    <div class="card-grid landing-tutors">
+        {% for tutor in tutors %}
+            {% include "catalog/_tutor_card.html" %}
+        {% empty %}
+            <div class="empty-card">Пока нет одобренных анкет.</div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="container stats-section">
+    <h2 class="section-title reveal">Приходите в LessonIZI со своими учениками</h2>
+    <div class="stats-grid reveal">
+        <div><b>11</b><span>репетиторов в демо-базе</span></div>
+        <div><b>130+</b><span>свободных слотов</span></div>
+        <div><b>0 ₽</b><span>стоимость регистрации</span></div>
+        <div><b>RU</b><span>русский интерфейс</span></div>
+    </div>
+    <div class="small-points">
+        <span>✓ Компьютер, планшет или телефон</span>
+        <span>✓ Ничего не нужно устанавливать</span>
+        <span>✓ Удобно для курсовой и демонстрации</span>
+    </div>
+</section>
+
+<section class="container faq-section">
+    <h2 class="section-title center reveal">Частые вопросы</h2>
+    <div class="faq-list">
+        <details class="faq-item"><summary>Как ученик выбирает длительность?</summary><p>В форме заявки есть варианты 45, 60 и 90 минут. Цена подставляется из настроек репетитора.</p></details>
+        <details class="faq-item"><summary>Можно ли записаться к репетитору в отпуске?</summary><p>Нет. Если репетитор включил статус «в отпуске» или «на больничном», кнопка записи закрывается.</p></details>
+        <details class="faq-item"><summary>Как работает график 2 через 2?</summary><p>Репетитор задаёт дату начала цикла. Система разрешает создавать слоты только в рабочие дни и только с 09:00 до 21:00.</p></details>
+        <details class="faq-item"><summary>Откуда берётся рейтинг?</summary><p>Средняя оценка считается по отзывам. Отзыв можно оставить только после проведённого занятия.</p></details>
+    </div>
+</section>
+
+<section class="container final-cta">
+    <div>
+        <h2>Первое занятие можно запланировать уже сейчас</h2>
+        <p>Откройте каталог, выберите репетитора и отправьте заявку. Всё остальное система подскажет сама.</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="{% url 'catalog:tutor_list' %}">Подобрать репетитора →</a>
+            <a class="hero-link" href="{% url 'accounts:register' %}">Создать аккаунт</a>
+        </div>
+    </div>
+    <div class="orbit" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+    </div>
+</section>
+
+<script>
+    // Простая анимация появления блоков при прокрутке.
+    // Код специально небольшой и понятный: нашли элементы, добавили класс visible.
+    const items = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.15 });
+    items.forEach((item) => observer.observe(item));
+</script>
+
+{% endblock %}

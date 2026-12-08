@@ -1,0 +1,1 @@
+# Папка с management-командами проекта LessonIZI.
